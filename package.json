@@ -1,6 +1,6 @@
 {
   "name": "@hostedenv/lib_node-compactor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Compaction library for Node.js applications",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -34,7 +34,7 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
-    "@hostedenv/lib_node-logger": "^1.1.8",
+    "@hostedenv/lib_node-logger": "^1.0.1",
     "gzip": "^0.1.0"
   },
   "devDependencies": {
