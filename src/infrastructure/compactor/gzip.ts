@@ -1,7 +1,11 @@
-import { Readable } from 'stream';
-import { createGunzip, createGzip } from 'zlib';
+import { gunzip, gzip } from 'zlib';
+import { promisify } from 'util';
 import { ILogger } from '@hostedenv/lib_node-logger';
 import { ICompactor } from '../../domain/interfaces/ICompactor';
+
+const gzipAsync = promisify(gzip);
+const gunzipAsync = promisify(gunzip);
+const maxDecompressedBytes = 1 << 20;
 
 export class GzipCompactor implements ICompactor {
   public constructor(private readonly logger: ILogger) {}
@@ -10,19 +14,10 @@ export class GzipCompactor implements ICompactor {
     this.logger.debug('compress being executed');
     const originalData = JSON.stringify(input);
     const originalSize = Buffer.byteLength(originalData, 'utf-8');
-    const stream = Readable.from(JSON.stringify(input));
-    const gzip = createGzip();
-    const compressedStream = stream.pipe(gzip);
-
-    const compressedData = await new Promise<Buffer>((resolve, reject) => {
-      const chunks: Buffer[] = [];
-      compressedStream.on('data', (chunk: Buffer) => chunks.push(chunk));
-      compressedStream.on('end', () => resolve(Buffer.concat(chunks)));
-      compressedStream.on('error', reject);
-    });
-
+    const compressedData = await gzipAsync(Buffer.from(originalData, 'utf-8'));
     const compressedSize = compressedData.length;
-    const compressionRate = (originalSize - compressedSize) / originalSize;
+    const compressionRate =
+      originalSize === 0 ? 0 : (originalSize - compressedSize) / originalSize;
 
     this.logger.debug(
       `Compressed data from ${originalSize / 1024} to ${
@@ -34,18 +29,10 @@ export class GzipCompactor implements ICompactor {
   }
 
   async decompress(input: string): Promise<any> {
-    const gunzip = createGunzip();
     const buffer = Buffer.from(input, 'base64');
-    const compressedStream = Readable.from(buffer);
-
-    const decompressedStream = compressedStream.pipe(gunzip);
-    const decompressedData = await new Promise<Buffer>((resolve, reject) => {
-      const chunks: Buffer[] = [];
-      decompressedStream.on('data', (chunk: Buffer) => chunks.push(chunk));
-      decompressedStream.on('end', () => resolve(Buffer.concat(chunks)));
-      decompressedStream.on('error', reject);
+    const decompressedData = await gunzipAsync(buffer, {
+      maxOutputLength: maxDecompressedBytes,
     });
-    const decompressedString = decompressedData.toString('utf-8');
-    return JSON.parse(decompressedString);
+    return JSON.parse(decompressedData.toString('utf-8'));
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "@hostedenv/lib_node-compactor",
   "version": "1.0.1",
-  "description": "Compaction library for Node.js applications",
+  "description": "Gzip JSON compaction helper for Hostedenv Node.js services",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -15,13 +15,11 @@
     "prepare": "husky"
   },
   "keywords": [
-    "server",
-    "http",
-    "routers",
-    "requests",
-    "responses",
-    "middlewares",
-    "tracing"
+    "gzip",
+    "compression",
+    "compactor",
+    "nodejs",
+    "hostedenv"
   ],
   "author": "Cristiano Cruz <cristiano.cruz@hostedenv.com>",
   "publishConfig": {
@@ -32,10 +30,9 @@
     "type": "git",
     "url": "git+https://github.com/hostedenv/lib_node-compactor.git"
   },
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "dependencies": {
-    "@hostedenv/lib_node-logger": "^1.0.1",
-    "gzip": "^0.1.0"
+    "@hostedenv/lib_node-logger": "^1.0.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
